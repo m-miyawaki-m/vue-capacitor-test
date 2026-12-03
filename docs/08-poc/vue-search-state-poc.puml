@@ -1,0 +1,48 @@
+@startuml
+title 在庫検索 PoC — Pinia 単独版と TanStack Query 併用版
+
+skinparam shadowing false
+skinparam defaultFontSize 15
+skinparam defaultFontName Noto Sans JP Thin
+skinparam ParticipantPadding 24
+skinparam BoxPadding 16
+hide footbox
+
+participant "検索フォーム" as Page
+participant "Pinia Store" as Store
+participant "Vue Query\n生成 composable" as Query
+participant "共通 API\n生成 Axios 関数 + mutator" as Api
+participant "Prism" as Prism
+
+note over Query, Api
+  open.yaml から Orval が生成
+  Axios 関数・型・Zod スキーマ
+  Vue Query composable・クエリキー
+end note
+note over Prism
+  同じ open.yaml の手書きの応答例を返す。
+end note
+
+alt Pinia 単独版 /inventory
+  Page -> Store : 検索 action を呼ぶ
+  Store -> Store : 確定条件を保存\n取得中にする
+  Store -> Api : 生成された Axios 関数を直接呼ぶ
+  Api -> Prism : GET /api/inventory?productCode=...
+  Prism --> Api : 固定 JSON 応答
+  Api -> Api : Zod で成功応答の本文を検証
+  Api --> Store : 検証済みの結果
+  Store -> Store : 条件別の結果を保存・更新する
+  Store --> Page : 結果と取得状態を表示
+else Pinia + TanStack Query 併用版 /inventory-query
+  Page -> Store : 確定条件を保存
+  Store --> Page : 確定条件を参照
+  Page -> Query : 確定条件で取得\n再検索は refetch
+  Query -> Api : 生成された Axios 関数を呼ぶ
+  Api -> Prism : GET /api/inventory?productCode=...
+  Prism --> Api : 固定 JSON 応答
+  Api -> Api : Zod で成功応答の本文を検証
+  Api --> Query : 検証済みの結果
+  Query -> Query : 条件別のキャッシュを更新
+  Query --> Page : 結果と取得状態を表示
+end
+@enduml

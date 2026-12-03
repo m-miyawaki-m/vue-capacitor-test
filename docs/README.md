@@ -35,6 +35,7 @@
 | 知りたいこと | 概要 |
 | --- | --- |
 | [Orval・Zod・Faker・MSW の自動生成](04-detailed-design/ht-api.md#在庫-poc-の自動生成手順) | `open.yaml` と Orval 設定を用意し、`npm run api:generate` で Fetch クライアント、型、Zod スキーマ、モックを生成する。 |
+| [Vue 検索 PoC の Prism モック](08-poc/vue-search-state-poc.md#prism-の固定応答) | Axios・Vue Query・Zod の生成と Prism の固定応答に同じ `open.yaml` を使う。 |
 | [HTTP モックとテスト手段の比較](06-integration-test/ht-http-mock-comparison.md) | Prism・Faker・Vitest・MSW を比較し、Vitest＋MSW で確認できる通信の範囲を整理する。 |
 | [通信クライアントを確認する範囲](06-integration-test/README.md#通信クライアントを確認する範囲) | 単体は API 関数を差し替え、画面からの結合は生成クライアントを通して送信内容と表示を確認する。 |
 | [テスト用の値と応答の差し替え](06-integration-test/README.md#msw-によるテストデータの切り替え) | MSW で固定2件、空配列、HTTP 500、Zod 検証に失敗する本文を返す。再取得に失敗しても前回の結果が残ることを Vitest で確認する。 |
@@ -61,7 +62,7 @@
 | 05 単体テスト | [ロジック・Store・コンポーネントの確認](05-unit-test/README.md) |
 | 06 結合テスト | [画面・Store・API 境界の連携確認](06-integration-test/README.md) |
 | 07 総合テスト | [ブラウザ E2E と Android 受入確認](07-system-test/README.md) |
-| 08 PoC | [Vue 検索・状態管理 PoC の実装と比較記録](08-poc/vue-search-state-poc-result.md) · [在庫管理 PoC 計画](08-poc/ht-inventory-poc.md) · [アーキテクチャ・Store の再利用・検証フロー](08-poc/ht-inventory-poc-architecture.drawio) |
+| 08 PoC | [在庫 API の状態管理に関する調査報告書](08-poc/vue-search-state-investigation.md) · [Pinia と TanStack Query の実装方針](08-poc/vue-search-state-management.md) · [Vue 検索・状態管理 PoC の実装と比較記録](08-poc/vue-search-state-poc-result.md) · [在庫管理 PoC 計画](08-poc/ht-inventory-poc.md) · [アーキテクチャ・Store の再利用・検証フロー](08-poc/ht-inventory-poc-architecture.drawio) |
 
 基本設計では利用者から見た画面・操作・遷移を扱い、概要設計ではアプリ全体の構成と技術方針を扱う。
 

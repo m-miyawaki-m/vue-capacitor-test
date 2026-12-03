@@ -50,13 +50,13 @@ npm run dev        # Vite 開発サーバー
 | --- | --- |
 | `[検索PoC][Pinia 単独版]` | 検索確定・同条件の再検索、Store action 取得開始、取得成功（件数）・取得失敗、ページ復帰時の Pinia Store からの復元 |
 | `[検索PoC][Pinia+Query 版]` | 検索確定・同条件の再検索（refetch）、Query 取得開始、取得成功（件数）・取得失敗、ページ復帰時の Query キャッシュからの復元 |
-| `[検索PoC][HTTP]` | 共通 Axios で実際に送った GET と応答の状態コード |
+| `[検索PoC][HTTP]` | Axios で実際に送った HTTP メソッドと応答の状態コード |
 
 ページ復帰の直後に `[HTTP] GET` が出なければ、通信せずに復元しています。キャッシュや Store に結果がないときは「結果なし（復元なし）」と出ます。前回の成功結果が残っているときだけ、失敗ログに「前回の成功結果は…に保持」と付きます。
 
-### 書き込み系 API（契約のみ）
+### 書き込み系 API
 
-`open.yaml` には、検索の GET のほかに、`POST /api/inventory` と `PUT`・`PATCH`・`DELETE /api/inventory/{productCode}` を定義しています。画面はまだありません。Prism の応答は固定で、書き込んでも後続の GET の結果は変わりません。詳細は[実装と比較記録](docs/08-poc/vue-search-state-poc-result.md#書き込み系-api-の契約ui-なし)を参照してください。
+`open.yaml` には、検索の GET のほかに、`POST /api/inventory` と `PUT`・`PATCH`・`DELETE /api/inventory/{productCode}` を定義しています。登録の POST は API 契約とテストで確認しています。Prism の応答は固定で、書き込んでも後続の GET の結果は変わりません。詳細は[実装と比較記録](docs/08-poc/vue-search-state-poc-result.md#書き込み系-api-の契約)を参照してください。
 
 ```sh
 # PATCH の部分更新（Prism が起動中のとき）
