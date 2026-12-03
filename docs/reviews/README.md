@@ -17,6 +17,7 @@
 | TanStack Query と Pinia の使い分け | [検討案に同意・must 0件](ht-tanstack-query/01-review/README.md) | [対応済み](ht-tanstack-query/02-response/README.md) | [Claude 同意・must 0件](ht-tanstack-query/03-rereview/README.md) | 現行 PoC は Pinia と判断。Query の動作確認は未実施。 |
 | Android アプリのアーキテクチャ | [Claude 同意・must 0件](ht-android-architecture/01-review/README.md) | [対応済み](ht-android-architecture/03-rereview/README.md) | [追加分レビュー同意・must 0件](ht-android-architecture/03-rereview/README.md) | JUnit の実行、APK の起動と実機検証は未実施。 |
 | 在庫 PoC の HTTP モック比較 | [Claude 同意・must 0件](ht-http-mock-comparison/01-review/README.md) | 指摘反映済み | — | PoC への採用判断と実走は未実施。 |
+| [Vue 検索・状態管理 PoC](../08-poc/vue-search-state-poc.md) | [方針 v1・must 2件](vue-search-state-poc/01-review/README.md) | [方針 v2 に反映](vue-search-state-poc/02-response/README.md) | [方針 v2 再レビュー](vue-search-state-poc/03-rereview/README.md) · [Claude 最終方針レビュー・must 0件](vue-search-state-poc/04-final-review/README.md)・[実装レビュー・must 0件](vue-search-state-poc/05-implementation-review/README.md) · [書き込み契約レビュー](vue-search-state-poc/06-write-contract-review/README.md) · [編集 UI レビュー](vue-search-state-poc/07-edit-review/README.md) · [状態管理資料レビュー](vue-search-state-poc/08-management-doc-review/README.md) · [PATCH 検証レビュー](vue-search-state-poc/09-patch-validation-review/README.md) · [調査報告書レビュー](vue-search-state-poc/10-investigation-review/README.md) | 採用方式の判断と Windows Chrome の手動確認が残る。 |
 
 「—」は指摘対応や再レビューの記録がない項目を示す。
 
