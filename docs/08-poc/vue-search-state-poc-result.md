@@ -11,11 +11,12 @@
 | API 境界 | `listInventory` 専用 mutator（`src/api/inventoryMutator.ts`）。Axios の失敗を `ApiError`（`http`・`network`）に変換し、成功本文を生成 Zod で1回検証する（失敗は `contract`）。 |
 | Pinia 単独版 | `src/stores/inventoryStore.ts`。最後の確定条件と、条件ごとの結果・取得中・エラーを `Map` で保持する。 |
 | 併用版 | 生成 `useListInventory` と `src/stores/inventoryQueryCriteriaStore.ts`（確定条件のみ）。Query 既定値は `src/api/queryClient.ts`。 |
+| 開発時ログ | `src/debug/searchLog.ts`。`import.meta.env.DEV` のときだけ `console.info` に版ごとのラベルで出し、本番ビルドでは除去される。実際の GET は共通 Axios のインターセプター、Query 版の取得開始・成否は QueryCache のイベントで記録する。確認手順は README。 |
 | HTTP モック | Prism 5.14.2。開発時は Vite の `/api` プロキシ、Vitest は Axios Node HTTP アダプターで直接接続する。 |
 
 ## 受入基準の確認結果
 
-Vitest 4ファイル 25件（Prism 実接続）で確認した。両ページ共通の項目は同じテストを両ページに対して実行する。
+Vitest 5ファイル 30件（Prism 実接続、開発時ログの5件を含む）で確認した。両ページ共通の項目は同じテストを両ページに対して実行する。
 
 | 基準 | 結果 | テスト |
 | --- | --- | --- |

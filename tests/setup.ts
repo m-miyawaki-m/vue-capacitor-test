@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, inject } from 'vitest'
+import { afterEach, beforeAll, beforeEach, inject, vi } from 'vitest'
 import { installApiTestHarness, resetApiTestHarness } from './support/apiHarness'
 
 // jsdom にない API を Vuetify 用に補う。
@@ -15,9 +15,12 @@ beforeAll(() => {
 
 beforeEach(() => {
   resetApiTestHarness()
+  // 開発時ログはテスト出力に出さず、呼び出し記録だけ残す（tests/searchLog.test.ts で検証）。
+  vi.spyOn(console, 'info').mockImplementation(() => {})
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
   resetApiTestHarness()
   document.body.innerHTML = ''
 })

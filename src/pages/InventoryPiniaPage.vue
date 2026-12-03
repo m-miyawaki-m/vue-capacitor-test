@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import { toErrorMessage } from '@/api/errors'
 import InventoryResultList from '@/components/InventoryResultList.vue'
 import SearchForm from '@/components/SearchForm.vue'
+import { searchLog, summarizeResult } from '@/debug/searchLog'
 import { useInventoryStore } from '@/stores/inventoryStore'
 
 const store = useInventoryStore()
@@ -11,6 +12,19 @@ const { current, lastCriteria } = storeToRefs(store)
 
 // 入力途中の値はページ内に持つ。ページに戻ったら最後に確定した条件を初期値にする。
 const input = ref(lastCriteria.value ?? '')
+
+// ページ復帰時、Store に結果が残っているときだけ「復元」とログする。
+if (lastCriteria.value !== null) {
+  const restored = current.value?.data
+  if (restored) {
+    searchLog('pinia', 'ページ復帰: Pinia Store から結果を復元', {
+      productCode: lastCriteria.value,
+      ...summarizeResult(restored),
+    })
+  } else {
+    searchLog('pinia', 'ページ復帰: Pinia Store に結果なし（復元なし）', { productCode: lastCriteria.value })
+  }
+}
 
 const errorMessage = computed(() => (current.value?.error ? toErrorMessage(current.value.error) : null))
 </script>
