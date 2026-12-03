@@ -1,6 +1,7 @@
 import { computed, ref, watch, type Ref } from 'vue'
 import type { InventoryItem, InventoryPatch, InventoryReplace } from '@/api/generated/client/models'
 import { NO_CHANGE_NOTICE } from './editController'
+import { validatePatchBody } from './patchValidation'
 import { buildPatchBody, buildReplaceBody, draftFrom, hasErrors, validateDraft, type InventoryDraft } from './inventoryEditLogic'
 
 export interface EditFormHandlers {
@@ -47,8 +48,14 @@ export function useInventoryEditForm(item: Ref<InventoryItem>, busy: Ref<boolean
       handlers.noChange()
       return
     }
+    // 送信前に契約（生成 Zod）で1件分の本文を検証し、通らなければ送らない。
+    const checked = validatePatchBody(body)
+    if (!checked.ok) {
+      notice.value = `送信できません: ${checked.issues.map((issue) => issue.message).join(' / ')}`
+      return
+    }
     notice.value = null
-    handlers.patch(body)
+    handlers.patch(checked.value)
   }
 
   function askDelete(): void {
