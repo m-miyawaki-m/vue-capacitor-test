@@ -30,3 +30,136 @@ export const ListInventoryResponse = zod.object({
   "quantity": zod.int().min(listInventoryResponseItemsItemQuantityMin)
 }))
 })
+
+
+/**
+ * 商品コードを本文で指定して新規登録する。同じ商品コードが登録済みなら 409。
+ * @summary 在庫を登録する
+ */
+export const createInventoryBodyProductCodeMin = 1;
+
+
+export const createInventoryBodyProductCodeRegExp = new RegExp('^(?!\\.{1,2}$)\\S(.*\\S)?$');
+export const createInventoryBodyProductNameMin = 1;
+
+export const createInventoryBodyQuantityMin = 0;
+
+
+
+export const CreateInventoryBody = zod.strictObject({
+  "productCode": zod.string().min(createInventoryBodyProductCodeMin).regex(createInventoryBodyProductCodeRegExp),
+  "productName": zod.string().min(createInventoryBodyProductNameMin),
+  "quantity": zod.int().min(createInventoryBodyQuantityMin)
+})
+
+export const createInventoryResponseQuantityMin = 0;
+
+
+
+export const CreateInventoryResponse = zod.object({
+  "productCode": zod.string(),
+  "productName": zod.string(),
+  "quantity": zod.int().min(createInventoryResponseQuantityMin)
+})
+
+
+/**
+ * 商品名と数量の両方を必須で送る。商品コードは URL で識別し、本文では変更できない。
+ * @summary 在庫の商品名・数量を全置換する
+ */
+export const replaceInventoryPathProductCodeMin = 1;
+
+
+export const replaceInventoryPathProductCodeRegExp = new RegExp('^(?!\\.{1,2}$)\\S(.*\\S)?$');
+
+
+export const ReplaceInventoryParams = zod.object({
+  "productCode": zod.string().min(replaceInventoryPathProductCodeMin).regex(replaceInventoryPathProductCodeRegExp).describe('更新・削除する在庫の商品コード。前後の空白なし。 単独の "." と ".." は URL のパス正規化で別のパスになるため使えない。呼び出し側はパス値をエンコードして送る。')
+})
+
+export const replaceInventoryBodyProductNameMin = 1;
+
+export const replaceInventoryBodyQuantityMin = 0;
+
+
+
+export const ReplaceInventoryBody = zod.strictObject({
+  "productName": zod.string().min(replaceInventoryBodyProductNameMin),
+  "quantity": zod.int().min(replaceInventoryBodyQuantityMin)
+})
+
+export const replaceInventoryResponseQuantityMin = 0;
+
+
+
+export const ReplaceInventoryResponse = zod.object({
+  "productCode": zod.string(),
+  "productName": zod.string(),
+  "quantity": zod.int().min(replaceInventoryResponseQuantityMin)
+})
+
+
+/**
+ * 商品名・数量のうち変更する項目だけを送る。空オブジェクト、null、未知のキー（productCode を含む）は 422。 商品コードは URL で識別し、変更できない。
+ * @summary 在庫の商品名・数量のうち変更分だけを更新する
+ */
+export const patchInventoryPathProductCodeMin = 1;
+
+
+export const patchInventoryPathProductCodeRegExp = new RegExp('^(?!\\.{1,2}$)\\S(.*\\S)?$');
+
+
+export const PatchInventoryParams = zod.object({
+  "productCode": zod.string().min(patchInventoryPathProductCodeMin).regex(patchInventoryPathProductCodeRegExp).describe('更新・削除する在庫の商品コード。前後の空白なし。 単独の "." と ".." は URL のパス正規化で別のパスになるため使えない。呼び出し側はパス値をエンコードして送る。')
+})
+
+export const patchInventoryBodyOneProductNameMin = 1;
+
+export const patchInventoryBodyOneQuantityMin = 0;
+
+export const patchInventoryBodyTwoProductNameMin = 1;
+
+export const patchInventoryBodyTwoQuantityMin = 0;
+
+export const patchInventoryBodyThreeProductNameMin = 1;
+
+export const patchInventoryBodyThreeQuantityMin = 0;
+
+
+
+export const PatchInventoryBody = zod.union([zod.strictObject({
+  "productName": zod.string().min(patchInventoryBodyOneProductNameMin),
+  "quantity": zod.int().min(patchInventoryBodyOneQuantityMin).optional()
+}),zod.strictObject({
+  "productName": zod.string().min(patchInventoryBodyTwoProductNameMin).optional(),
+  "quantity": zod.int().min(patchInventoryBodyTwoQuantityMin)
+})]).and(zod.strictObject({
+  "productName": zod.string().min(patchInventoryBodyThreeProductNameMin).optional(),
+  "quantity": zod.int().min(patchInventoryBodyThreeQuantityMin).optional()
+}))
+
+export const patchInventoryResponseQuantityMin = 0;
+
+
+
+export const PatchInventoryResponse = zod.object({
+  "productCode": zod.string(),
+  "productName": zod.string(),
+  "quantity": zod.int().min(patchInventoryResponseQuantityMin)
+})
+
+
+/**
+ * @summary 在庫を削除する
+ */
+export const deleteInventoryPathProductCodeMin = 1;
+
+
+export const deleteInventoryPathProductCodeRegExp = new RegExp('^(?!\\.{1,2}$)\\S(.*\\S)?$');
+
+
+export const DeleteInventoryParams = zod.object({
+  "productCode": zod.string().min(deleteInventoryPathProductCodeMin).regex(deleteInventoryPathProductCodeRegExp).describe('更新・削除する在庫の商品コード。前後の空白なし。 単独の "." と ".." は URL のパス正規化で別のパスになるため使えない。呼び出し側はパス値をエンコードして送る。')
+})
+
+export const DeleteInventoryResponse = zod.void()

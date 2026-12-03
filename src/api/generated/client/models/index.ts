@@ -5,7 +5,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './conflictResponse';
 export * from './errorBody';
+export * from './inventoryCreate';
 export * from './inventoryItem';
 export * from './inventoryList';
+export * from './inventoryPatch';
+export * from './inventoryReplace';
 export * from './listInventoryParams';
+export * from './notFoundResponse';
+export * from './serverErrorResponse';
+export * from './validationErrorResponse';

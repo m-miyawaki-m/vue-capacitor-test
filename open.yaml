@@ -58,7 +58,180 @@ paths:
                 $ref: '#/components/schemas/ErrorBody'
               example:
                 message: internal server error
+    post:
+      operationId: createInventory
+      summary: 在庫を登録する
+      description: 商品コードを本文で指定して新規登録する。同じ商品コードが登録済みなら 409。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryCreate'
+            examples:
+              normal:
+                summary: 新規登録
+                value:
+                  productCode: B001
+                  productName: ノート A5
+                  quantity: 30
+      responses:
+        '201':
+          description: 登録した在庫
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryItem'
+              examples:
+                created:
+                  summary: 登録結果
+                  value:
+                    productCode: B001
+                    productName: ノート A5
+                    quantity: 30
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/inventory/{productCode}:
+    parameters:
+      - $ref: '#/components/parameters/ProductCodePath'
+    put:
+      operationId: replaceInventory
+      summary: 在庫の商品名・数量を全置換する
+      description: 商品名と数量の両方を必須で送る。商品コードは URL で識別し、本文では変更できない。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryReplace'
+            examples:
+              normal:
+                summary: 全置換
+                value:
+                  productName: ボールペン 黒（替芯付）
+                  quantity: 100
+      responses:
+        '200':
+          description: 置換後の在庫
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryItem'
+              examples:
+                replaced:
+                  summary: 置換結果
+                  value:
+                    productCode: A001
+                    productName: ボールペン 黒（替芯付）
+                    quantity: 100
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      operationId: patchInventory
+      summary: 在庫の商品名・数量のうち変更分だけを更新する
+      description: >-
+        商品名・数量のうち変更する項目だけを送る。空オブジェクト、null、未知のキー（productCode を含む）は 422。
+        商品コードは URL で識別し、変更できない。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryPatch'
+            examples:
+              quantityOnly:
+                summary: 数量だけ変更
+                value:
+                  quantity: 75
+              nameOnly:
+                summary: 商品名だけ変更
+                value:
+                  productName: ボールペン 黒 0.5mm
+      responses:
+        '200':
+          description: 更新後の在庫
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryItem'
+              examples:
+                patched:
+                  summary: 更新結果（数量だけ変更）
+                  value:
+                    productCode: A001
+                    productName: ボールペン 黒
+                    quantity: 75
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      operationId: deleteInventory
+      summary: 在庫を削除する
+      responses:
+        '204':
+          description: 削除した（本文なし）
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
 components:
+  parameters:
+    ProductCodePath:
+      name: productCode
+      in: path
+      required: true
+      description: >-
+        更新・削除する在庫の商品コード。前後の空白なし。
+        単独の "." と ".." は URL のパス正規化で別のパスになるため使えない。呼び出し側はパス値をエンコードして送る。
+      schema:
+        type: string
+        minLength: 1
+        pattern: '^(?!\.{1,2}$)\S(.*\S)?$'
+      example: A001
+  responses:
+    NotFound:
+      description: 指定した商品コードの在庫がない
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+          example:
+            message: inventory not found
+    Conflict:
+      description: 同じ商品コードの在庫が登録済み
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+          example:
+            message: inventory already exists
+    ValidationError:
+      description: 要求の本文・パラメーターが契約に合わない
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+          example:
+            message: invalid request
+    ServerError:
+      description: サーバーエラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+          example:
+            message: internal server error
   schemas:
     InventoryList:
       type: object
@@ -76,6 +249,48 @@ components:
           type: string
         productName:
           type: string
+        quantity:
+          type: integer
+          minimum: 0
+    InventoryCreate:
+      type: object
+      additionalProperties: false
+      required: [productCode, productName, quantity]
+      properties:
+        productCode:
+          type: string
+          minLength: 1
+          # 個別の更新・削除の URL で使えるよう、単独の "." と ".." を除く。
+          pattern: '^(?!\.{1,2}$)\S(.*\S)?$'
+        productName:
+          type: string
+          minLength: 1
+        quantity:
+          type: integer
+          minimum: 0
+    InventoryReplace:
+      type: object
+      additionalProperties: false
+      required: [productName, quantity]
+      properties:
+        productName:
+          type: string
+          minLength: 1
+        quantity:
+          type: integer
+          minimum: 0
+    InventoryPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      # minProperties を生成 Zod にも反映させるため、どちらか一方は必須という条件を併記する。
+      anyOf:
+        - required: [productName]
+        - required: [quantity]
+      properties:
+        productName:
+          type: string
+          minLength: 1
         quantity:
           type: integer
           minimum: 0

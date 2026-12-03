@@ -14,9 +14,26 @@
 | 開発時ログ | `src/debug/searchLog.ts`。`import.meta.env.DEV` のときだけ `console.info` に版ごとのラベルで出し、本番ビルドでは除去される。実際の GET は共通 Axios のインターセプター、Query 版の取得開始・成否は QueryCache のイベントで記録する。確認手順は README。 |
 | HTTP モック | Prism 5.14.2。開発時は Vite の `/api` プロキシ、Vitest は Axios Node HTTP アダプターで直接接続する。 |
 
+## 書き込み系 API の契約（UI なし）
+
+変更項目を送るため、`open.yaml` に登録・個別更新・削除の契約を追加した。既存の `GET /api/inventory` の契約と、`listInventory` 用の mutator は変えていない。新しい画面と状態の永続化は対象外。
+
+| 操作 | 成功 | 定義したエラー | 本文 |
+| --- | --- | --- | --- |
+| `POST /api/inventory`（`createInventory`） | 201・登録した在庫 | 409 登録済み、422 契約違反、500 | 商品コード・商品名・数量がすべて必須 |
+| `PUT /api/inventory/{productCode}`（`replaceInventory`） | 200・置換後の在庫 | 404、422、500 | 商品名・数量がどちらも必須（全置換） |
+| `PATCH /api/inventory/{productCode}`（`patchInventory`） | 200・更新後の在庫 | 404、422、500 | 商品名・数量のうち変更分だけ。空オブジェクト、null、未知のキー（`productCode` を含む）は 422 |
+| `DELETE /api/inventory/{productCode}`（`deleteInventory`） | 204・本文なし | 404、500 | なし |
+
+- **商品コード：** URL で識別し、PUT と PATCH の本文では変更できない。新規登録の商品コードとパスの値は、前後の空白に加えて単独の `.` と `..` も除く。この2つは URL のパス正規化で別のパスになるためで、実際に Prism でも `..` はルートが解決できず 404 になった。既存の検索クエリの制約は変えていない。
+- **パスのエンコード：** Orval の `urlEncodeParameters: true` で、生成コードがパス値を `encodeURIComponent` してから埋め込む。`/`・`#`・`?` を含む値も1つのセグメントとして届くことを Prism で確認した。
+- **生成 Zod：** 要求本文は `override.zod.strict.body` で未知のキーを拒否する。PATCH の `minProperties: 1` は Orval の Zod 生成では反映されないため、YAML に `anyOf`（商品名または数量のどちらかが必須）を併記した。これで生成 Zod と TypeScript 型でも空オブジェクトを拒否する。応答のスキーマは従来どおり未知のキーを除去する。
+- **生成 Axios：** 書き込み系の生成関数・mutation は既定の `axios` を使い、`apiClient` の `baseURL`・インターセプター・開発時ログは通らない。画面から使う段階で mutator を足すかを決める（今回は対象外）。
+- **Prism の応答は固定：** 書き込みの成功応答は YAML の例をそのまま返す。たとえば PATCH は、送った項目にかかわらず「数量 75」の例を返す。後続の GET の結果も変わらず、状態は保持しない（テストで確認済み）。404・409・500 は `Prefer: code=...` で選ぶ。
+
 ## 受入基準の確認結果
 
-Vitest 5ファイル 30件（Prism 実接続、開発時ログの5件を含む）で確認した。両ページ共通の項目は同じテストを両ページに対して実行する。
+Vitest 6ファイル 57件（Prism 実接続。開発時ログ5件、書き込み系 API の契約27件を含む）で確認した。両ページ共通の項目は同じテストを両ページに対して実行する。
 
 | 基準 | 結果 | テスト |
 | --- | --- | --- |

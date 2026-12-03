@@ -54,6 +54,15 @@ npm run dev        # Vite 開発サーバー
 
 ページ復帰の直後に `[HTTP] GET` が出なければ、通信せずに復元しています。キャッシュや Store に結果がないときは「結果なし（復元なし）」と出ます。前回の成功結果が残っているときだけ、失敗ログに「前回の成功結果は…に保持」と付きます。
 
+### 書き込み系 API（契約のみ）
+
+`open.yaml` には、検索の GET のほかに、`POST /api/inventory` と `PUT`・`PATCH`・`DELETE /api/inventory/{productCode}` を定義しています。画面はまだありません。Prism の応答は固定で、書き込んでも後続の GET の結果は変わりません。詳細は[実装と比較記録](docs/08-poc/vue-search-state-poc-result.md#書き込み系-api-の契約ui-なし)を参照してください。
+
+```sh
+# PATCH の部分更新（Prism が起動中のとき）
+curl -X PATCH -H 'Content-Type: application/json' -d '{"quantity":75}' http://127.0.0.1:4010/api/inventory/A001
+```
+
 ### API 生成
 
 `open.yaml` を変更したら再生成し、生成物もコミットします。生成物は手で編集しません。
