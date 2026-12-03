@@ -1,0 +1,87 @@
+openapi: 3.0.3
+info:
+  title: Inventory PoC API
+  version: 0.1.0
+servers:
+  - url: /
+paths:
+  /api/inventory:
+    get:
+      operationId: listInventory
+      summary: 商品コードで在庫を検索する
+      parameters:
+        - name: productCode
+          in: query
+          required: true
+          description: 前後の空白を除いた商品コード
+          schema:
+            type: string
+            minLength: 1
+            pattern: '^\S(.*\S)?$'
+      responses:
+        '200':
+          description: 検索結果。該当なしは空配列。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryList'
+              examples:
+                normal:
+                  summary: 通常
+                  value:
+                    items:
+                      - productCode: A001
+                        productName: ボールペン 黒
+                        quantity: 120
+                      - productCode: A001-R
+                        productName: ボールペン 赤
+                        quantity: 45
+                changed:
+                  summary: 在庫数変更後
+                  value:
+                    items:
+                      - productCode: A001
+                        productName: ボールペン 黒
+                        quantity: 80
+                      - productCode: A001-R
+                        productName: ボールペン 赤
+                        quantity: 0
+                empty:
+                  summary: 該当なし
+                  value:
+                    items: []
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                message: internal server error
+components:
+  schemas:
+    InventoryList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryItem'
+    InventoryItem:
+      type: object
+      required: [productCode, productName, quantity]
+      properties:
+        productCode:
+          type: string
+        productName:
+          type: string
+        quantity:
+          type: integer
+          minimum: 0
+    ErrorBody:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
