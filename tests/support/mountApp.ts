@@ -63,5 +63,81 @@ export async function mountApp(path: string, options: { queryClient?: QueryClien
   const quantities = () => wrapper.findAll('[data-testid="quantity"]').map((w) => w.text())
   const errorText = () => (wrapper.find('[data-testid="error"]').exists() ? wrapper.get('[data-testid="error"]').text() : null)
 
-  return { wrapper, pinia, queryClient, router, input, button, typeCode, submit, search, settle, navigate, quantities, errorText }
+  /** 一覧の行（商品名・数量）を表示順に取り出す。 */
+  const rows = () =>
+    wrapper.findAll('[data-testid="result-item"]').map((row) => ({
+      name: row.find('.v-list-item-title').text(),
+      quantity: row.get('[data-testid="quantity"]').text(),
+    }))
+
+  /** 指定した行の「編集」を押す。 */
+  async function selectRow(productCode: string) {
+    await wrapper.get(`[data-testid="select-${productCode}"]`).trigger('click')
+    await flushPromises()
+  }
+
+  async function editField(field: 'name' | 'quantity', value: string) {
+    await wrapper.get(`[data-testid="edit-${field}"] input`).setValue(value)
+    await flushPromises()
+  }
+
+  const editInput = (field: 'name' | 'quantity') =>
+    (wrapper.get(`[data-testid="edit-${field}"] input`).element as HTMLInputElement).value
+
+  async function click(testId: string) {
+    await wrapper.get(`[data-testid="${testId}"]`).trigger('click')
+    await flushPromises()
+  }
+
+  /** v-dialog は body へテレポートされるため、document から探してクリックする。 */
+  async function clickInDocument(testId: string) {
+    const element = await vi.waitFor(() => {
+      const found = document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
+      if (!found) throw new Error(`${testId} not found`)
+      return found
+    })
+    element.click()
+    await flushPromises()
+  }
+
+  /** 書き込み（編集の処理中）が終わるまで待つ。処理中は編集欄が無効になる。 */
+  async function settleEdit() {
+    await vi.waitFor(
+      () => {
+        const name = wrapper.find('[data-testid="edit-name"] input')
+        if (name.exists() && name.attributes('disabled') !== undefined) throw new Error('still saving')
+      },
+      { timeout: 10_000, interval: 20 },
+    )
+    await flushPromises()
+  }
+
+  const text = (testId: string) => {
+    const found = wrapper.find(`[data-testid="${testId}"]`)
+    return found.exists() ? found.text() : null
+  }
+
+  return {
+    wrapper,
+    pinia,
+    queryClient,
+    router,
+    input,
+    button,
+    typeCode,
+    submit,
+    search,
+    settle,
+    navigate,
+    quantities,
+    errorText,
+    rows,
+    selectRow,
+    editField,
+    editInput,
+    click,
+    clickInDocument,
+    settleEdit,
+    text,
+  }
 }

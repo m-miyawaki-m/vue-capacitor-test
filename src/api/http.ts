@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, { type AxiosInstance } from 'axios'
 import { searchLog } from '@/debug/searchLog'
 
 /**
@@ -13,11 +13,16 @@ export const apiClient = axios.create({
 
 if (import.meta.env.DEV) {
   // 開発時だけ、実際の通信境界で送信と応答の状態を記録する（本文は出さない）。
-  apiClient.interceptors.request.use((config) => {
+  // 検索は apiClient、書き込み系の生成関数は既定の axios を使うため、両方に付ける。
+  for (const instance of [apiClient, axios]) installDevHttpLog(instance)
+}
+
+function installDevHttpLog(instance: AxiosInstance): void {
+  instance.interceptors.request.use((config) => {
     searchLog('http', `${(config.method ?? 'get').toUpperCase()} ${config.url ?? ''}`, { ...(config.params ?? {}) })
     return config
   })
-  apiClient.interceptors.response.use(
+  instance.interceptors.response.use(
     (response) => {
       searchLog('http', `HTTP ${response.status}`, { url: response.config.url })
       return response

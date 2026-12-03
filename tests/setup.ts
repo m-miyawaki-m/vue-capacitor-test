@@ -8,6 +8,13 @@ class ResizeObserverStub {
   disconnect() {}
 }
 globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver
+// v-dialog（オーバーレイの位置計算）が参照する visualViewport を補う。
+if (!('visualViewport' in globalThis)) {
+  Object.defineProperty(globalThis, 'visualViewport', {
+    configurable: true,
+    value: Object.assign(new EventTarget(), { width: 1024, height: 768, offsetLeft: 0, offsetTop: 0, scale: 1 }),
+  })
+}
 
 beforeAll(() => {
   installApiTestHarness(inject('prismBaseUrl'))

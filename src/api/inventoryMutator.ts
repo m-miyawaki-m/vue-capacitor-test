@@ -1,6 +1,6 @@
-import { isAxiosError, type AxiosRequestConfig } from 'axios'
+import type { AxiosRequestConfig } from 'axios'
 import { ListInventoryResponse } from './generated/zod/inventory.zod'
-import { ApiError } from './errors'
+import { ApiError, toApiError } from './errors'
 import { apiClient } from './http'
 
 /**
@@ -13,13 +13,7 @@ export const listInventoryMutator = async <T>(config: AxiosRequestConfig): Promi
     const response = await apiClient.request<unknown>(config)
     data = response.data
   } catch (error) {
-    if (isAxiosError(error)) {
-      if (error.response) {
-        throw new ApiError('http', error.message, error.response.status)
-      }
-      throw new ApiError('network', error.message)
-    }
-    throw error
+    throw toApiError(error)
   }
 
   const parsed = ListInventoryResponse.safeParse(data)

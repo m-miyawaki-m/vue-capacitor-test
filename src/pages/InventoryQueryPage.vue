@@ -5,9 +5,11 @@ import { useQueryClient } from '@tanstack/vue-query'
 import { toErrorMessage } from '@/api/errors'
 import { getListInventoryQueryKey, useListInventory } from '@/api/generated/client/inventory'
 import type { InventoryList } from '@/api/generated/client/models'
+import InventoryEditSection from '@/components/InventoryEditSection.vue'
 import InventoryResultList from '@/components/InventoryResultList.vue'
 import SearchForm from '@/components/SearchForm.vue'
 import { failureMessage, searchLog, summarizeError, summarizeResult } from '@/debug/searchLog'
+import { useQueryInventoryEdit } from '@/features/inventoryEdit/useQueryInventoryEdit'
 import { useInventoryQueryCriteriaStore } from '@/stores/inventoryQueryCriteriaStore'
 
 const criteriaStore = useInventoryQueryCriteriaStore()
@@ -43,6 +45,8 @@ if (import.meta.env.DEV) {
         searchLog('query', 'Query 取得開始', { productCode })
         break
       case 'success':
+        // setQueriesData による手動反映（編集成功後）は取得ではないので出さない。
+        if (event.action.manual) break
         searchLog('query', '取得成功 → Query キャッシュに保存', {
           productCode,
           ...summarizeResult(event.action.data as InventoryList | undefined),
@@ -66,6 +70,7 @@ const query = useListInventory(params, {
 })
 
 function onSearch(productCode: string): void {
+  if (edit.busy.value) return
   if (productCode === confirmedProductCode.value) {
     // 同条件の明示的な再検索だけ refetch。条件変更はキーの変化で取得する。
     searchLog('query', '同条件の再検索（refetch）', { productCode })
@@ -76,13 +81,15 @@ function onSearch(productCode: string): void {
   criteriaStore.confirm(productCode)
 }
 
+const edit = useQueryInventoryEdit(query.data)
+
 const errorMessage = computed(() => (query.error.value ? toErrorMessage(query.error.value) : null))
 </script>
 
 <template>
   <section>
     <h1 class="text-h6 mb-2">在庫検索（Pinia + Vue Query 版）</h1>
-    <SearchForm v-model="input" :busy="query.isFetching.value" @search="onSearch" />
+    <SearchForm v-model="input" :busy="query.isFetching.value || edit.busy.value" @search="onSearch" />
     <p v-if="confirmedProductCode" class="text-caption mt-2" data-testid="criteria">
       検索条件: {{ confirmedProductCode }}
     </p>
@@ -90,6 +97,10 @@ const errorMessage = computed(() => (query.error.value ? toErrorMessage(query.er
       :data="query.data.value"
       :loading="query.isFetching.value"
       :error-message="errorMessage"
+      :selected-code="edit.selected.value?.productCode"
+      :select-disabled="edit.locked.value"
+      @select="edit.select"
     />
+    <InventoryEditSection :edit="edit" />
   </section>
 </template>
