@@ -51,6 +51,12 @@
 | 業務フロー・操作シナリオをどう定義するか | [定義する項目](01-requirements/ht-design.md#業務フローとシナリオの定義) · [在庫 PoC の例](08-poc/ht-inventory-poc.md#業務フローとシナリオ) |
 | 何を立証し、いつケースを作るか | [単体](05-unit-test/README.md#単体で立証すること) · [結合](06-integration-test/README.md#結合で立証すること) · [総合](07-system-test/README.md#業務シナリオで立証すること) |
 
+## 学習資料
+
+| 知りたいこと | 資料 |
+| --- | --- |
+| props・emits・`v-model` の使い分けと、`.vue`・TypeScript・Pinia Store の責務分担 | [props・emits と Store・TypeScript の責務分担](learning/vue-props-emits-store.md) |
+
 ## フェーズ別の資料
 
 | フェーズ | 資料 |
